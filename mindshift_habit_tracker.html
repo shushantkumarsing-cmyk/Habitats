@@ -1,0 +1,404 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap');
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --bg:#0d0d12;--surface:#16161e;--surface2:#1e1e2a;--surface3:#252533;
+    --accent:#c084fc;--accent2:#818cf8;--success:#34d399;--danger:#f87171;
+    --warn:#fbbf24;--text:#f1f0f8;--muted:#8b8aa8;--border:rgba(255,255,255,0.08);
+    --radius:14px;--radius-sm:8px;
+  }
+  body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;padding:0}
+  h1,h2,h3{font-family:'Playfair Display',serif}
+  .app{max-width:700px;margin:0 auto;padding:1.5rem 1rem 4rem}
+  .header{text-align:center;padding:2rem 0 1.5rem;position:relative}
+  .header h1{font-size:2rem;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+  .header p{color:var(--muted);font-size:0.9rem;margin-top:0.4rem}
+  .quote-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1rem 1.25rem;margin:1rem 0 1.5rem;border-left:3px solid var(--accent);font-style:italic;color:var(--muted);font-size:0.9rem;line-height:1.6}
+  .tabs{display:flex;gap:4px;background:var(--surface);border-radius:var(--radius-sm);padding:4px;margin-bottom:1.5rem}
+  .tab{flex:1;padding:0.6rem;text-align:center;font-size:0.82rem;font-weight:500;border-radius:6px;cursor:pointer;color:var(--muted);border:none;background:transparent;transition:all 0.2s;font-family:'DM Sans',sans-serif}
+  .tab.active{background:var(--accent);color:#fff}
+  .section{display:none}.section.active{display:block}
+  .habit-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1rem 1.25rem;margin-bottom:0.8rem;position:relative;overflow:hidden;transition:border-color 0.2s}
+  .habit-card:hover{border-color:rgba(192,132,252,0.3)}
+  .habit-card.quit-card{border-left:3px solid var(--danger)}
+  .habit-card.build-card{border-left:3px solid var(--success)}
+  .habit-header{display:flex;align-items:center;gap:0.75rem;margin-bottom:0.5rem}
+  .habit-icon{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
+  .habit-icon.build{background:rgba(52,211,153,0.15)}
+  .habit-icon.quit{background:rgba(248,113,113,0.15)}
+  .habit-name{font-weight:600;font-size:1rem;flex:1}
+  .habit-type-badge{font-size:0.68rem;padding:3px 8px;border-radius:20px;font-weight:500}
+  .badge-build{background:rgba(52,211,153,0.15);color:var(--success)}
+  .badge-quit{background:rgba(248,113,113,0.15);color:var(--danger)}
+  .streak-row{display:flex;align-items:center;gap:1rem;margin-top:0.6rem}
+  .streak-num{font-size:1.8rem;font-weight:700;font-family:'Playfair Display',serif;line-height:1}
+  .streak-num.build{color:var(--success)}
+  .streak-num.quit{color:var(--danger)}
+  .streak-label{font-size:0.75rem;color:var(--muted);line-height:1.3}
+  .dot-grid{display:flex;flex-wrap:wrap;gap:3px;flex:1}
+  .dot{width:10px;height:10px;border-radius:2px;background:var(--surface3)}
+  .dot.done{background:var(--success)}
+  .dot.skipped{background:var(--danger);opacity:0.6}
+  .dot.quit-done{background:rgba(52,211,153,0.8)}
+  .dot.quit-fail{background:var(--danger)}
+  .card-actions{display:flex;gap:0.5rem;margin-top:0.8rem}
+  .btn{padding:0.45rem 1rem;border-radius:var(--radius-sm);border:none;font-size:0.8rem;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.15s}
+  .btn:active{transform:scale(0.97)}
+  .btn-check{background:rgba(52,211,153,0.15);color:var(--success);border:1px solid rgba(52,211,153,0.3)}
+  .btn-check:hover{background:rgba(52,211,153,0.25)}
+  .btn-fail{background:rgba(248,113,113,0.15);color:var(--danger);border:1px solid rgba(248,113,113,0.3)}
+  .btn-fail:hover{background:rgba(248,113,113,0.25)}
+  .btn-delete{background:transparent;color:var(--muted);border:1px solid var(--border);margin-left:auto}
+  .btn-delete:hover{border-color:var(--danger);color:var(--danger)}
+  .btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none;width:100%;padding:0.75rem;border-radius:var(--radius-sm);font-size:0.95rem;font-weight:600;margin-top:1rem}
+  .btn-primary:hover{opacity:0.9}
+  .add-form{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem;margin-bottom:1rem}
+  .add-form h3{font-size:1rem;margin-bottom:1rem;color:var(--accent)}
+  .form-row{margin-bottom:0.85rem}
+  label{font-size:0.8rem;color:var(--muted);display:block;margin-bottom:0.3rem;font-weight:500}
+  input[type=text],select,textarea{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:0.6rem 0.8rem;color:var(--text);font-family:'DM Sans',sans-serif;font-size:0.9rem}
+  input[type=text]:focus,select:focus{outline:none;border-color:var(--accent)}
+  select option{background:var(--surface2)}
+  .type-toggle{display:flex;gap:0.5rem}
+  .type-btn{flex:1;padding:0.6rem;border-radius:var(--radius-sm);border:2px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;font-size:0.85rem;font-weight:500;font-family:'DM Sans',sans-serif;transition:all 0.2s}
+  .type-btn.selected-build{border-color:var(--success);color:var(--success);background:rgba(52,211,153,0.1)}
+  .type-btn.selected-quit{border-color:var(--danger);color:var(--danger);background:rgba(248,113,113,0.1)}
+  .stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0.6rem;margin-bottom:1.5rem}
+  .stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:0.85rem;text-align:center}
+  .stat-val{font-size:1.6rem;font-weight:700;font-family:'Playfair Display',serif}
+  .stat-label{font-size:0.72rem;color:var(--muted);margin-top:0.2rem}
+  .insight-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1rem 1.25rem;margin-bottom:0.8rem}
+  .insight-card h3{font-size:0.9rem;color:var(--accent);margin-bottom:0.5rem}
+  .insight-card p{font-size:0.85rem;color:var(--muted);line-height:1.7}
+  .progress-bar-wrap{height:6px;background:var(--surface3);border-radius:3px;margin-top:0.5rem;overflow:hidden}
+  .progress-bar{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width 0.4s}
+  .milestone-tag{display:inline-block;font-size:0.72rem;padding:2px 8px;border-radius:20px;background:rgba(251,191,36,0.15);color:var(--warn);margin-left:0.5rem;font-weight:600}
+  .empty-state{text-align:center;padding:2.5rem 1rem;color:var(--muted)}
+  .empty-state div{font-size:2rem;margin-bottom:0.75rem}
+  .empty-state p{font-size:0.85rem;line-height:1.7}
+  .toast{position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%) translateY(100px);background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:0.65rem 1.25rem;font-size:0.85rem;font-weight:500;transition:transform 0.3s;z-index:999;white-space:nowrap;pointer-events:none}
+  .toast.show{transform:translateX(-50%) translateY(0)}
+  .why-card{background:var(--surface2);border-radius:var(--radius-sm);padding:0.8rem;margin-top:0.6rem;font-size:0.82rem;color:var(--muted);border-left:2px solid var(--accent2);line-height:1.6;font-style:italic}
+  .add-trigger{width:100%;background:var(--surface);border:1px dashed rgba(192,132,252,0.3);border-radius:var(--radius);padding:1rem;color:var(--accent);font-size:0.85rem;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;margin-bottom:1rem;transition:all 0.2s}
+  .add-trigger:hover{background:var(--surface2);border-color:var(--accent)}
+  .science-note{font-size:0.75rem;color:var(--muted);text-align:center;margin-top:0.5rem;line-height:1.5}
+  .checkin-done{opacity:0.6;pointer-events:none}
+  .confetti{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:998}
+  .streak-fire{font-size:1rem;margin-left:2px}
+</style>
+
+<div class="app">
+  <div class="header">
+    <h1>MindShift</h1>
+    <p>Build the life you want. One day at a time.</p>
+  </div>
+  <div class="quote-box" id="dailyQuote"></div>
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('today')">Today</button>
+    <button class="tab" onclick="switchTab('habits')">My Habits</button>
+    <button class="tab" onclick="switchTab('add')">+ New</button>
+    <button class="tab" onclick="switchTab('insights')">Insights</button>
+  </div>
+
+  <div id="tab-today" class="section active"></div>
+  <div id="tab-habits" class="section"></div>
+  <div id="tab-add" class="section">
+    <div class="add-form">
+      <h3>What do you want to change?</h3>
+      <div class="form-row">
+        <label>Type</label>
+        <div class="type-toggle">
+          <button class="type-btn selected-build" id="typeBtn-build" onclick="selectType('build')">Build a habit</button>
+          <button class="type-btn" id="typeBtn-quit" onclick="selectType('quit')">Quit a habit</button>
+        </div>
+      </div>
+      <div class="form-row">
+        <label>Name your habit</label>
+        <input type="text" id="habitName" placeholder="e.g. Morning meditation, No cigarettes...">
+      </div>
+      <div class="form-row">
+        <label>Choose an icon</label>
+        <select id="habitIcon">
+          <option>🧘</option><option>🏃</option><option>📚</option><option>💧</option>
+          <option>🥗</option><option>🎨</option><option>🎵</option><option>💪</option>
+          <option>🌙</option><option>🚭</option><option>🍺</option><option>📱</option>
+          <option>🍕</option><option>☕</option><option>🎮</option><option>💸</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label>Why does this matter to you? <span style="color:var(--accent);font-size:0.75rem">(your anchor)</span></label>
+        <input type="text" id="habitWhy" placeholder="Your 'why' keeps you going on hard days...">
+      </div>
+      <div class="science-note">The brain forms habits through repetition + reward. Knowing your 'why' activates the prefrontal cortex — your rational decision center.</div>
+      <button class="btn-primary btn" onclick="addHabit()">Start my journey</button>
+    </div>
+  </div>
+  <div id="tab-insights" class="section"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const quotes = [
+  "We are what we repeatedly do. Excellence, then, is not an act, but a habit. — Aristotle",
+  "The secret of your future is hidden in your daily routine. — Mike Murdock",
+  "You don't rise to the level of your goals, you fall to the level of your systems. — James Clear",
+  "A small daily task, if it be really daily, will beat the labours of a spasmodic Hercules. — Anthony Trollope",
+  "Habit is a cable; we weave a thread of it each day, and at last we cannot break it. — Horace Mann",
+  "Success is the sum of small efforts repeated day in and day out. — Robert Collier",
+  "The chains of habit are too light to be felt until they are too heavy to be broken. — Warren Buffett",
+  "Every action you take is a vote for the type of person you wish to become. — James Clear"
+];
+
+let habits = JSON.parse(localStorage.getItem('ms_habits') || '[]');
+let selectedType = 'build';
+const today = new Date().toDateString();
+
+function save(){localStorage.setItem('ms_habits',JSON.stringify(habits))}
+
+function selectType(t){
+  selectedType=t;
+  document.getElementById('typeBtn-build').className='type-btn'+(t==='build'?' selected-build':'');
+  document.getElementById('typeBtn-quit').className='type-btn'+(t==='quit'?' selected-quit':'');
+}
+
+function getTodayKey(h){
+  return h.log ? (h.log[today]||null) : null;
+}
+
+function getStreak(h){
+  if(!h.log) return 0;
+  let s=0,d=new Date();
+  for(let i=0;i<365;i++){
+    const k=d.toDateString();
+    if(i===0&&!h.log[k]){d.setDate(d.getDate()-1);continue}
+    if(h.type==='build'){
+      if(h.log[k]==='done') s++;
+      else break;
+    } else {
+      if(h.log[k]==='clean') s++;
+      else break;
+    }
+    d.setDate(d.getDate()-1);
+  }
+  return s;
+}
+
+function getBestStreak(h){
+  if(!h.log) return 0;
+  let best=0,cur=0;
+  const keys=Object.keys(h.log).sort();
+  keys.forEach(k=>{
+    const v=h.log[k];
+    const good=(h.type==='build'&&v==='done')||(h.type==='quit'&&v==='clean');
+    if(good){cur++;best=Math.max(best,cur)}else{cur=0}
+  });
+  return best;
+}
+
+function getLast14(h){
+  const days=[];
+  for(let i=13;i>=0;i--){
+    const d=new Date();d.setDate(d.getDate()-i);
+    days.push({key:d.toDateString(),val:h.log?h.log[d.toDateString()]||null:null});
+  }
+  return days;
+}
+
+function milestoneLabel(streak){
+  if(streak>=365) return '1 year!';
+  if(streak>=100) return '100 days!';
+  if(streak>=66) return '66 days!';
+  if(streak>=30) return '1 month!';
+  if(streak>=21) return '21 days!';
+  if(streak>=7) return '1 week!';
+  return null;
+}
+
+function nextMilestone(streak){
+  const m=[1,7,21,30,66,100,365];
+  for(const x of m){if(streak<x)return x}
+  return 365*2;
+}
+
+function renderToday(){
+  const el=document.getElementById('tab-today');
+  if(habits.length===0){
+    el.innerHTML=`<div class="empty-state"><div>🌱</div><p>You haven't set any habits yet.<br>Go to <strong>+ New</strong> to start your transformation journey.</p></div>`;return;
+  }
+  let html='';
+  const pending=habits.filter(h=>!getTodayKey(h));
+  const done=habits.filter(h=>getTodayKey(h));
+  html+=`<div style="font-size:0.8rem;color:var(--muted);margin-bottom:0.75rem;font-weight:500">${new Date().toLocaleDateString('en',{weekday:'long',month:'long',day:'numeric'})}</div>`;
+  if(pending.length){html+=`<div style="font-size:0.75rem;color:var(--muted);margin-bottom:0.5rem;font-weight:500;text-transform:uppercase;letter-spacing:0.5px">Pending</div>`}
+  pending.forEach(h=>html+=renderCard(h,true));
+  if(done.length){html+=`<div style="font-size:0.75rem;color:var(--muted);margin:1rem 0 0.5rem;font-weight:500;text-transform:uppercase;letter-spacing:0.5px">Completed</div>`}
+  done.forEach(h=>html+=renderCard(h,true,true));
+  el.innerHTML=html;
+}
+
+function renderCard(h,checkMode=false,completed=false){
+  const streak=getStreak(h);
+  const type=h.type;
+  const days=getLast14(h);
+  const ml=milestoneLabel(streak);
+  const nm=nextMilestone(streak);
+  const pct=streak===0?0:Math.min(100,Math.round((streak/nm)*100));
+  let dots='';
+  days.forEach(d=>{
+    let cls='dot';
+    if(d.val==='done'||d.val==='clean') cls+=' '+(type==='build'?'done':'quit-done');
+    else if(d.val==='skipped'||d.val==='relapse') cls+=' '+(type==='build'?'skipped':'quit-fail');
+    dots+=`<div class="${cls}" title="${d.key}"></div>`;
+  });
+  const checkedToday=getTodayKey(h);
+  let actions='';
+  if(checkMode&&!checkedToday){
+    if(type==='build'){
+      actions=`<button class="btn btn-check" onclick="logHabit('${h.id}','done')">Done today</button>
+               <button class="btn btn-fail" onclick="logHabit('${h.id}','skipped')">Missed</button>`;
+    } else {
+      actions=`<button class="btn btn-check" onclick="logHabit('${h.id}','clean')">Stayed clean</button>
+               <button class="btn btn-fail" onclick="logHabit('${h.id}','relapse')">Had a slip</button>`;
+    }
+  }
+  const whyHtml=h.why?`<div class="why-card">"${h.why}"</div>`:'';
+  return `<div class="habit-card ${type}-card${completed?' checkin-done':''}">
+    <div class="habit-header">
+      <div class="habit-icon ${type}">${h.icon}</div>
+      <div class="habit-name">${h.name}${ml?`<span class="milestone-tag">🏆 ${ml}</span>`:''}</div>
+      <span class="habit-type-badge badge-${type}">${type==='build'?'Build':'Quit'}</span>
+    </div>
+    <div class="streak-row">
+      <div>
+        <div class="streak-num ${type}">${streak}</div>
+        <div class="streak-label">day streak${streak>0&&type==='build'?` 🔥`:''}</div>
+      </div>
+      <div class="dot-grid">${dots}</div>
+    </div>
+    <div class="progress-bar-wrap"><div class="progress-bar" style="width:${pct}%"></div></div>
+    <div style="font-size:0.72rem;color:var(--muted);margin-top:0.3rem">${streak>0?`${nm-streak} days to next milestone (${nm}-day mark)`:`Start today!`}</div>
+    ${whyHtml}
+    ${actions?`<div class="card-actions">${actions}<button class="btn btn-delete" onclick="deleteHabit('${h.id}')">Remove</button></div>`:''}
+  </div>`;
+}
+
+function renderHabits(){
+  const el=document.getElementById('tab-habits');
+  if(habits.length===0){
+    el.innerHTML=`<div class="empty-state"><div>📋</div><p>No habits tracked yet. Add some to begin!</p></div>`;return;
+  }
+  el.innerHTML=habits.map(h=>renderCard(h,false)).join('')+
+    `<div class="add-trigger" onclick="switchTab('add')">+ Add another habit</div>`;
+}
+
+function renderInsights(){
+  const el=document.getElementById('tab-insights');
+  if(habits.length===0){
+    el.innerHTML=`<div class="empty-state"><div>📊</div><p>Track some habits to unlock insights about your patterns!</p></div>`;return;
+  }
+  const totalDays=habits.reduce((a,h)=>a+getStreak(h),0);
+  const best=habits.reduce((b,h)=>{const s=getStreak(h);return s>b.s?{s,n:h.name}:b},{s:0,n:'-'});
+  const bestE=habits.reduce((b,h)=>{const s=getBestStreak(h);return s>b.s?{s,n:h.name}:b},{s:0,n:'-'});
+  const buildCount=habits.filter(h=>h.type==='build').length;
+  const quitCount=habits.filter(h=>h.type==='quit').length;
+  
+  const science=[
+    {d:21,note:"Research shows 21 days begins automating a behavior in your basal ganglia."},
+    {d:66,note:"A UCL study found 66 days is the average to form a truly automatic habit."},
+    {d:90,note:"90 days creates deep neural pathways — the habit becomes part of your identity."}
+  ];
+
+  el.innerHTML=`
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-val" style="color:var(--accent)">${habits.length}</div><div class="stat-label">Habits tracked</div></div>
+      <div class="stat-card"><div class="stat-val" style="color:var(--success)">${totalDays}</div><div class="stat-label">Total streak days</div></div>
+      <div class="stat-card"><div class="stat-val" style="color:var(--warn)">${best.s}</div><div class="stat-label">Best current streak</div></div>
+    </div>
+    <div class="insight-card">
+      <h3>Your leading habit</h3>
+      <p>${best.n} — currently on a <strong style="color:var(--success)">${best.s}-day streak</strong>. Keep the momentum going. Your brain is actively reinforcing this loop.</p>
+    </div>
+    <div class="insight-card">
+      <h3>All-time best streak</h3>
+      <p>${bestE.n} — <strong style="color:var(--accent)">${bestE.s} days</strong>. You've proven you have the capacity. If you slipped, you can rebuild.</p>
+    </div>
+    <div class="insight-card">
+      <h3>The science of your journey</h3>
+      ${science.map(s=>`<p style="margin-bottom:0.5rem">
+        <strong style="color:var(--accent2)">${s.d}-day mark:</strong> ${s.note}
+      </p>`).join('')}
+    </div>
+    <div class="insight-card">
+      <h3>Psychology spotlight: Why streaks work</h3>
+      <p>Streaks exploit the <em>Zeigarnik effect</em> — your brain obsesses over incomplete tasks. Each day you mark off, you create psychological momentum. Missing a day triggers loss aversion (2x more painful than an equivalent gain), which paradoxically motivates you to not break the chain.</p>
+    </div>
+    ${quitCount>0?`<div class="insight-card">
+      <h3>Breaking a habit: What your brain needs</h3>
+      <p>Quitting works through habit replacement, not willpower alone. Every craving lasts only 20 minutes on average. When you feel the urge, your prefrontal cortex can override the habit loop — but it needs practice. Each clean day is literal brain rewiring.</p>
+    </div>`:''}
+    <div class="insight-card">
+      <h3>Habit breakdown</h3>
+      <p>You're building <strong style="color:var(--success)">${buildCount} habit${buildCount!==1?'s':''}</strong> and quitting <strong style="color:var(--danger)">${quitCount} habit${quitCount!==1?'s':''}</strong>. Research suggests focusing on 1-3 habits at a time for the highest success rate.</p>
+    </div>`;
+}
+
+function logHabit(id,val){
+  const h=habits.find(x=>x.id===id);
+  if(!h){return}
+  if(!h.log) h.log={};
+  h.log[today]=val;
+  save();
+  const good=(h.type==='build'&&val==='done')||(h.type==='quit'&&val==='clean');
+  const streak=getStreak(h);
+  if(good){
+    const ml=milestoneLabel(streak);
+    showToast(ml?`🏆 ${streak} days! Milestone reached!`:`✓ Great job! ${streak}-day streak`);
+  } else {
+    showToast(h.type==='build'?`That's okay — tomorrow is a fresh start.`:`Slip noted. The next moment is what matters.`);
+  }
+  renderToday();renderHabits();renderInsights();
+}
+
+function addHabit(){
+  const name=document.getElementById('habitName').value.trim();
+  const icon=document.getElementById('habitIcon').value;
+  const why=document.getElementById('habitWhy').value.trim();
+  if(!name){document.getElementById('habitName').focus();return}
+  const h={id:Date.now().toString(),name,icon,why,type:selectedType,log:{},created:today};
+  habits.push(h);
+  save();
+  document.getElementById('habitName').value='';
+  document.getElementById('habitWhy').value='';
+  showToast(`${icon} "${name}" added! Your journey begins now.`);
+  switchTab('today');
+}
+
+function deleteHabit(id){
+  habits=habits.filter(x=>x.id!==id);
+  save();
+  renderToday();renderHabits();renderInsights();
+  showToast('Habit removed.');
+}
+
+function switchTab(t){
+  document.querySelectorAll('.tab').forEach((b,i)=>{
+    b.classList.toggle('active',['today','habits','add','insights'][i]===t);
+  });
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.getElementById('tab-'+t).classList.add('active');
+  if(t==='today') renderToday();
+  if(t==='habits') renderHabits();
+  if(t==='insights') renderInsights();
+}
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+document.getElementById('dailyQuote').textContent=quotes[new Date().getDay()%quotes.length];
+renderToday();
+</script>
